@@ -1,0 +1,205 @@
+<%- include('includes/header', { pageTitle: 'Customers', pageCss: 'users.css' }) %>
+
+<%
+  const userList = Array.isArray(users) ? users : [];
+  const totalUsers = userList.length;
+  const activeUsers = userList.filter(u => u.memberStatus === 'ACTIVE').length;
+  const blockedUsers = userList.filter(u => u.memberStatus === 'BLOCK').length;
+  const deletedUsers = userList.filter(u => u.memberStatus === 'DELETE').length;
+%>
+
+<div class="admin-shell">
+  <%- include('includes/sidebar', { activePage: 'users' }) %>
+
+  <main class="admin-main">
+    <div class="mobile-topbar">
+      <span style="font-family: var(--font-serif); font-size: 20px; font-weight: 700;">Le Petit Fournil</span>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="page-container">
+      <div id="pageAlertSlot" class="inline-alert-slot"></div>
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Community &amp; Access</div>
+          <h1 class="page-title">Customer Directory</h1>
+          <p class="page-desc">Review registered customers and update account access statuses.</p>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total Customers</div>
+            <div class="kpi-value" id="kpiTotalUsers"><%= totalUsers %></div>
+          </div>
+          <div class="kpi-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Active</div>
+            <div class="kpi-value" id="kpiActiveUsers"><%= activeUsers %></div>
+          </div>
+          <div class="kpi-icon success">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Blocked</div>
+            <div class="kpi-value" id="kpiBlockedUsers"><%= blockedUsers %></div>
+          </div>
+          <div class="kpi-icon danger">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Deleted</div>
+            <div class="kpi-value" id="kpiDeletedUsers"><%= deletedUsers %></div>
+          </div>
+          <div class="kpi-icon warn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users Table Card -->
+      <section class="surface-card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                id="userSearchInput"
+                class="search-input"
+                placeholder="Search by nickname, phone, or address..."
+              />
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="Filter by status">
+              <button type="button" class="filter-pill active" data-user-status-filter="ALL">All</button>
+              <button type="button" class="filter-pill" data-user-status-filter="ACTIVE">Active</button>
+              <button type="button" class="filter-pill" data-user-status-filter="BLOCK">Blocked</button>
+              <button type="button" class="filter-pill" data-user-status-filter="DELETE">Deleted</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Points</th>
+                <th>Joined</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (userList.length === 0) { %>
+                <tr>
+                  <td colspan="7">
+                    <div class="empty-state">
+                      <h3>No customers registered yet</h3>
+                      <p>Customer accounts with role <code>USER</code> will appear here once they sign up.</p>
+                    </div>
+                  </td>
+                </tr>
+              <% } else { %>
+                <% userList.forEach(function(user, index) {
+                  const rawImg = user.memberImage ? String(user.memberImage).replace(/\\/g, '/') : '';
+                  const imgSrc = rawImg ? (rawImg.startsWith('/') ? rawImg : '/' + rawImg) : '';
+                  const joinedDate = user.createdAt
+                    ? new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+                    : '—';
+                %>
+                  <tr
+                    data-user-id="<%= user._id %>"
+                    data-nick="<%= user.memberNick %>"
+                    data-phone="<%= user.memberPhone %>"
+                    data-address="<%= user.memberAddress || '' %>"
+                    data-status="<%= user.memberStatus %>"
+                  >
+                    <td style="color: var(--text-muted); font-weight: 600;"><%= index + 1 %></td>
+                    <td>
+                      <div class="item-cell">
+                        <% if (imgSrc) { %>
+                          <img src="<%= imgSrc %>" alt="<%= user.memberNick %>" class="avatar-thumb" />
+                        <% } else { %>
+                          <div class="avatar-initials">
+                            <%= user.memberNick ? user.memberNick.charAt(0).toUpperCase() : 'U' %>
+                          </div>
+                        <% } %>
+                        <div>
+                          <div class="item-name"><%= user.memberNick %></div>
+                          <div class="item-sub"><%= user.memberDesc || user.memberType %></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td style="font-weight: 500;"><%= user.memberPhone %></td>
+                    <td style="color: var(--text-secondary);"><%= user.memberAddress || '—' %></td>
+                    <td>
+                      <span class="badge badge-collection"><%= user.memberPoints || 0 %> pts</span>
+                    </td>
+                    <td style="color: var(--text-secondary); white-space: nowrap;"><%= joinedDate %></td>
+                    <td>
+                      <select
+                        class="status-select user-status-select status-<%= user.memberStatus %>"
+                        aria-label="Member status for <%= user.memberNick %>"
+                      >
+                        <option value="ACTIVE" <%= user.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>
+                        <option value="BLOCK" <%= user.memberStatus === 'BLOCK' ? 'selected' : '' %>>BLOCK</option>
+                        <option value="DELETE" <%= user.memberStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
+                      </select>
+                    </td>
+                  </tr>
+                <% }); %>
+                <tr id="noUsersFilterRow" style="display: none;">
+                  <td colspan="7">
+                    <div class="empty-state" style="padding: 36px 20px;">
+                      <h3>No matching customers</h3>
+                      <p>Try adjusting your search query or status filter.</p>
+                    </div>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<%- include('includes/footer', { pageJs: 'users.js' }) %>

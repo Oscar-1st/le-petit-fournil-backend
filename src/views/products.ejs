@@ -1,0 +1,461 @@
+<%- include('includes/header', { pageTitle: 'Products', pageCss: 'products.css' }) %>
+
+<%
+  const productList = Array.isArray(products) ? products : [];
+  const totalCount = productList.length;
+  const activeCount = productList.filter(p => p.productStatus === 'PROCESS').length;
+  const pausedCount = productList.filter(p => p.productStatus === 'PAUSE').length;
+  const lowStockCount = productList.filter(p => Number(p.productLeftCount || 0) <= 5 && p.productStatus !== 'DELETE').length;
+%>
+
+<div class="admin-shell">
+  <%- include('includes/sidebar', { activePage: 'products' }) %>
+
+  <main class="admin-main">
+    <div class="mobile-topbar">
+      <span style="font-family: var(--font-serif); font-size: 20px; font-weight: 700;">Le Petit Fournil</span>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="page-container">
+      <div id="pageAlertSlot" class="inline-alert-slot"></div>
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Inventory &amp; Menu</div>
+          <h1 class="page-title">Bakery Products</h1>
+          <p class="page-desc">Create new items, update prices and stock, or toggle product availability.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="openCreateProductBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Add New Product</span>
+        </button>
+      </div>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total Products</div>
+            <div class="kpi-value" id="kpiTotalProducts"><%= totalCount %></div>
+          </div>
+          <div class="kpi-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Active (PROCESS)</div>
+            <div class="kpi-value" id="kpiActiveProducts"><%= activeCount %></div>
+          </div>
+          <div class="kpi-icon success">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Paused (PAUSE)</div>
+            <div class="kpi-value" id="kpiPausedProducts"><%= pausedCount %></div>
+          </div>
+          <div class="kpi-icon warn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="6" y="4" width="4" height="16" />
+              <rect x="14" y="4" width="4" height="16" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Low Stock (&le; 5)</div>
+            <div class="kpi-value" id="kpiLowStock"><%= lowStockCount %></div>
+          </div>
+          <div class="kpi-icon danger">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table Card -->
+      <section class="surface-card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                id="productSearchInput"
+                class="search-input"
+                placeholder="Search products by name or note..."
+              />
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="Filter by collection">
+              <button type="button" class="filter-pill active" data-collection-filter="ALL">All</button>
+              <button type="button" class="filter-pill" data-collection-filter="BREAD">Bread</button>
+              <button type="button" class="filter-pill" data-collection-filter="CAKES">Cakes</button>
+              <button type="button" class="filter-pill" data-collection-filter="COOKIES">Cookies</button>
+              <button type="button" class="filter-pill" data-collection-filter="JUICE">Juice</button>
+            </div>
+          </div>
+
+          <div>
+            <select id="productStatusFilter" class="form-control" style="padding: 8px 12px; min-width: 145px;">
+              <option value="ALL">All Statuses</option>
+              <option value="PROCESS">PROCESS</option>
+              <option value="PAUSE">PAUSE</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="productsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>Collection</th>
+                <th>Size / Volume</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Views</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (productList.length === 0) { %>
+                <tr>
+                  <td colspan="9">
+                    <div class="empty-state">
+                      <h3>No products in the oven yet</h3>
+                      <p>Create your first bread, cake, cookie, or juice to get started.</p>
+                      <button type="button" class="btn btn-primary" id="emptyCreateProductBtn">Add First Product</button>
+                    </div>
+                  </td>
+                </tr>
+              <% } else { %>
+                <% productList.forEach(function(product, index) {
+                  const firstImgRaw = (product.productImages && product.productImages.length > 0)
+                    ? String(product.productImages[0]).replace(/\\/g, '/')
+                    : '';
+                  const firstImg = firstImgRaw
+                    ? (firstImgRaw.startsWith('/') ? firstImgRaw : '/' + firstImgRaw)
+                    : '';
+                  const variantLabel = product.productCollection === 'JUICE'
+                    ? `${product.productVolume} L`
+                    : (product.productSize || 'NORMAL');
+                %>
+                  <tr
+                    data-product-id="<%= product._id %>"
+                    data-name="<%= product.productName %>"
+                    data-desc="<%= product.productDesc || '' %>"
+                    data-collection="<%= product.productCollection %>"
+                    data-size="<%= product.productSize || 'NORMAL' %>"
+                    data-volume="<%= product.productVolume || 1 %>"
+                    data-price="<%= product.productPrice %>"
+                    data-left-count="<%= product.productLeftCount %>"
+                    data-status="<%= product.productStatus %>"
+                    data-images='<%= JSON.stringify(product.productImages || []) %>'
+                  >
+                    <td style="color: var(--text-muted); font-weight: 600;"><%= index + 1 %></td>
+                    <td>
+                      <div class="item-cell">
+                        <% if (firstImg) { %>
+                          <img src="<%= firstImg %>" alt="<%= product.productName %>" class="product-thumb" />
+                        <% } else { %>
+                          <div class="product-thumb product-thumb-empty">No img</div>
+                        <% } %>
+                        <div>
+                          <div class="item-name js-product-name"><%= product.productName %></div>
+                          <div class="item-sub js-product-desc"><%= product.productDesc || 'No description' %></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge badge-collection js-product-collection"><%= product.productCollection %></span>
+                    </td>
+                    <td class="js-product-variant" style="font-weight: 500;"><%= variantLabel %></td>
+                    <td class="js-product-price" style="font-weight: 700;">$<%= Number(product.productPrice).toFixed(2) %></td>
+                    <td>
+                      <span class="js-product-left <%= Number(product.productLeftCount) <= 5 ? 'badge-stock-low' : '' %>">
+                        <%= product.productLeftCount %>
+                      </span>
+                    </td>
+                    <td style="color: var(--text-secondary);"><%= product.productViews || 0 %></td>
+                    <td>
+                      <select
+                        class="status-select product-status-select status-<%= product.productStatus %>"
+                        aria-label="Product status for <%= product.productName %>"
+                      >
+                        <option value="PAUSE" <%= product.productStatus === 'PAUSE' ? 'selected' : '' %>>PAUSE</option>
+                        <option value="PROCESS" <%= product.productStatus === 'PROCESS' ? 'selected' : '' %>>PROCESS</option>
+                        <option value="DELETE" <%= product.productStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
+                      </select>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-secondary btn-sm" data-edit-product>
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                <% }); %>
+                <tr id="noProductsFilterRow" style="display: none;">
+                  <td colspan="9">
+                    <div class="empty-state" style="padding: 36px 20px;">
+                      <h3>No matching products</h3>
+                      <p>Try clearing your search or switching collection/status filters.</p>
+                    </div>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Create Product Modal (POST /admin/product/create) -->
+<div class="modal-overlay" id="createProductModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 class="modal-title" id="createModalTitle">New Bakery Product</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+
+    <form action="/admin/product/create" method="POST" enctype="multipart/form-data" id="createProductForm">
+      <div class="modal-body">
+        <div id="createProductAlertSlot" class="inline-alert-slot"></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="createProductName" class="form-label">Product Name <span class="req">*</span></label>
+            <input
+              type="text"
+              id="createProductName"
+              name="productName"
+              class="form-control"
+              placeholder="e.g. Country Sourdough Loaf"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="createProductStatus" class="form-label">Initial Status</label>
+            <select id="createProductStatus" name="productStatus" class="form-control">
+              <option value="PAUSE" selected>PAUSE</option>
+              <option value="PROCESS">PROCESS</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="createProductCollection" class="form-label">Collection <span class="req">*</span></label>
+            <select id="createProductCollection" name="productCollection" class="form-control" required>
+              <option value="BREAD">BREAD</option>
+              <option value="CAKES">CAKES</option>
+              <option value="COOKIES">COOKIES</option>
+              <option value="JUICE">JUICE</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="createSizeGroup">
+            <label for="createProductSize" class="form-label">Product Size</label>
+            <select id="createProductSize" name="productSize" class="form-control">
+              <option value="SMALL">SMALL</option>
+              <option value="NORMAL" selected>NORMAL</option>
+              <option value="LARGE">LARGE</option>
+              <option value="SET">SET</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="createVolumeGroup" style="display: none;">
+            <label for="createProductVolume" class="form-label">Drink Volume</label>
+            <select id="createProductVolume" name="productVolume" class="form-control" disabled>
+              <option value="0.5">0.5 Liter</option>
+              <option value="1" selected>1 Liter</option>
+              <option value="1.2">1.2 Liters</option>
+              <option value="1.5">1.5 Liters</option>
+              <option value="2">2 Liters</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="createProductPrice" class="form-label">Price ($) <span class="req">*</span></label>
+            <input
+              type="number"
+              id="createProductPrice"
+              name="productPrice"
+              class="form-control"
+              min="0"
+              step="0.01"
+              placeholder="6.50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="createProductLeftCount" class="form-label">Left Count (Stock) <span class="req">*</span></label>
+            <input
+              type="number"
+              id="createProductLeftCount"
+              name="productLeftCount"
+              class="form-control"
+              min="0"
+              step="1"
+              placeholder="25"
+              required
+            />
+          </div>
+
+          <div class="form-group full">
+            <label for="createProductDesc" class="form-label">Description</label>
+            <textarea
+              id="createProductDesc"
+              name="productDesc"
+              class="form-control"
+              placeholder="Tasting notes, flour origin, allergens..."
+            ></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Product Images (up to 5, at least 1 required) <span class="req">*</span></label>
+            <div class="image-upload-grid">
+              <% for (let i = 1; i <= 5; i++) { %>
+                <div class="upload-slot">
+                  <img class="preview-img" alt="Preview <%= i %>" />
+                  <div class="slot-placeholder">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>Photo <%= i %></span>
+                  </div>
+                  <button type="button" class="slot-clear-btn" aria-label="Remove photo">&times;</button>
+                  <input type="file" name="productImages" accept="image/png, image/jpeg, image/jpg, image/webp" />
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Product Modal (POST /admin/product/:id) -->
+<div class="modal-overlay" id="editProductModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 class="modal-title" id="editModalTitle">Edit Product</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+
+    <form id="editProductForm">
+      <input type="hidden" id="editProductId" />
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label">Uploaded Images</label>
+            <div class="edit-gallery" id="editProductGallery"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="editProductName" class="form-label">Product Name <span class="req">*</span></label>
+            <input type="text" id="editProductName" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editProductStatus" class="form-label">Status</label>
+            <select id="editProductStatus" class="form-control">
+              <option value="PAUSE">PAUSE</option>
+              <option value="PROCESS">PROCESS</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="editProductCollection" class="form-label">Collection</label>
+            <select id="editProductCollection" class="form-control">
+              <option value="BREAD">BREAD</option>
+              <option value="CAKES">CAKES</option>
+              <option value="COOKIES">COOKIES</option>
+              <option value="JUICE">JUICE</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="editSizeGroup">
+            <label for="editProductSize" class="form-label">Product Size</label>
+            <select id="editProductSize" class="form-control">
+              <option value="SMALL">SMALL</option>
+              <option value="NORMAL">NORMAL</option>
+              <option value="LARGE">LARGE</option>
+              <option value="SET">SET</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="editVolumeGroup" style="display: none;">
+            <label for="editProductVolume" class="form-label">Drink Volume</label>
+            <select id="editProductVolume" class="form-control">
+              <option value="0.5">0.5 Liter</option>
+              <option value="1">1 Liter</option>
+              <option value="1.2">1.2 Liters</option>
+              <option value="1.5">1.5 Liters</option>
+              <option value="2">2 Liters</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="editProductPrice" class="form-label">Price ($) <span class="req">*</span></label>
+            <input type="number" id="editProductPrice" class="form-control" min="0" step="0.01" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editProductLeftCount" class="form-label">Left Count (Stock) <span class="req">*</span></label>
+            <input type="number" id="editProductLeftCount" class="form-control" min="0" step="1" required />
+          </div>
+
+          <div class="form-group full">
+            <label for="editProductDesc" class="form-label">Description</label>
+            <textarea id="editProductDesc" class="form-control"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('includes/footer', { pageJs: 'products.js' }) %>

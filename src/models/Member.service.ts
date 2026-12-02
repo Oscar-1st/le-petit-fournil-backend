@@ -1,7 +1,12 @@
 import { shapeIntoMongooseObjectId } from "../libs/config";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Error";
-import { LoginInput, Member, MemberInput, MemberUpdateInput } from "../libs/types/member";
+import {
+  LoginInput,
+  Member,
+  MemberInput,
+  MemberUpdateInput,
+} from "../libs/types/member";
 import MemberModel from "../schema/Member.model";
 import * as bcrypt from "bcryptjs";
 
@@ -11,7 +16,17 @@ class MemberService {
   constructor() {
     this.memberModel = MemberModel;
   }
+  /* USER */
+  public async getRestaurant(): Promise<Member> {
+    const result = await this.memberModel.findOne({
+      memberType: MemberType.BAKERY,
+    }).lean().exec();
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    //@ts-ignore
+    return result;
+  }
 
+  /* ADMIN */
   public async processSignup(input: MemberInput): Promise<Member> {
     const salt = await bcrypt.genSalt();
     input.memberPassword = await bcrypt.hash(input.memberPassword, salt);

@@ -8,6 +8,36 @@ import MemberService from "../models/Member.service";
 const bakeryController: T = {};
 const memberService = new MemberService();
 
+bakeryController.goHome = (req: Request, res: Response) => {
+  try {
+    console.log("goHome");
+    res.render("home");
+  } catch (err) {
+    console.log("Error, goHome:", err);
+    res.redirect("/admin");
+  }
+};
+
+bakeryController.getSignup = (req: Request, res: Response) => {
+  try {
+    console.log("getSignup");
+    res.render("signup");
+  } catch (err) {
+    console.log("Error, getSignup:", err);
+    res.redirect("/admin");
+  }
+};
+
+bakeryController.getLogin = (req: Request, res: Response) => {
+  try {
+    console.log("getLogin");
+    res.render("login");
+  } catch (err) {
+    console.log("Error, getLogin:", err);
+    res.redirect("/admin");
+  }
+};
+
 bakeryController.processSignup = async (req: AdminRequest, res: Response) => {
   try {
     console.log("processSignup");
@@ -22,14 +52,18 @@ bakeryController.processSignup = async (req: AdminRequest, res: Response) => {
 
     req.session.member = result;
     req.session.save(function () {
-      res.send(result);
+      if (req.headers.accept?.includes("application/json")) {
+        res.send(result);
+      } else {
+        res.redirect("/admin/product/all");
+      }
     });
   } catch (err) {
     console.log("Error in processSignup:", err);
     const message =
       err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
-    res.send(
-      `<script>alert('${message}'); window.location.replace('/admin/signup');</script>`,
+    res.redirect(
+      `/admin/signup?alert=${encodeURIComponent(message)}&alertType=error`,
     );
   }
 };
@@ -43,14 +77,18 @@ bakeryController.processLogin = async (req: AdminRequest, res: Response) => {
     req.session.member = result;
     console.log("req.session.member:", req.session.member);
     req.session.save(function () {
-      res.send(result)
+      if (req.headers.accept?.includes("application/json")) {
+        res.send(result);
+      } else {
+        res.redirect("/admin/product/all");
+      }
     });
   } catch (err) {
     console.log("Error in processLogin:", err);
     const message =
       err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
-    res.send(
-      `<script>alert('${message}'); window.location.replace('/admin/login');</script>`,
+    res.redirect(
+      `/admin/login?alert=${encodeURIComponent(message)}&alertType=error`,
     );
   }
 };
@@ -59,7 +97,9 @@ bakeryController.logout = async (req: AdminRequest, res: Response) => {
   try {
     console.log("Logout");
     req.session.destroy(function () {
-      res.redirect("/admin");
+      res.redirect(
+        `/admin?alert=${encodeURIComponent("You have been signed out.")}&alertType=info`,
+      );
     });
   } catch (err) {
     console.log("Error in logout:", err);
@@ -78,8 +118,8 @@ bakeryController.verifyBaker = (
     next();
   } else {
     const message = Message.NOT_AUTHENTICATED;
-    res.send(
-      `<script>alert('${message}'); window.location.replace('/admin/login');</script>`,
+    res.redirect(
+      `/admin/login?alert=${encodeURIComponent(message)}&alertType=warning`,
     );
   }
 };

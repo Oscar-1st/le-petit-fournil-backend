@@ -5,7 +5,10 @@ import productController from "./controllers/product.controller";
 const routerAdmin = express.Router();
 
 /* Bakery Routes */
+routerAdmin.get("/", bakeryController.goHome);
+routerAdmin.get("/login", bakeryController.getLogin);
 routerAdmin.post("/login", bakeryController.processLogin);
+routerAdmin.get("/signup", bakeryController.getSignup);
 routerAdmin.post(
   "/signup",
   makeUploader("members").single("memberImage"),

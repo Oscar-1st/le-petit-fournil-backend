@@ -1,0 +1,22 @@
+  <!-- Styled Confirm / Alert Dialog -->
+  <div class="modal-overlay dialog-overlay" id="appDialogOverlay" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle">
+    <div class="confirm-dialog">
+      <div class="confirm-icon-wrap warning" id="appDialogIcon"></div>
+      <h2 class="confirm-title" id="appDialogTitle">Confirm Action</h2>
+      <p class="confirm-message" id="appDialogMessage"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" id="appDialogCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="appDialogConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rich Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/js/main.js"></script>
+  <% if (typeof pageJs !== 'undefined' && pageJs) { %>
+    <script src="/js/<%= pageJs %>"></script>
+  <% } %>
+</body>
+</html>

@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Route: GET /admin (Atelier Home)
+   ========================================================================== */
+
+.showcase-features {
+  display: grid;
+  gap: 12px;
+}
+
+.showcase-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13.5px;
+  color: var(--text-on-dark);
+}
+
+.showcase-feature svg {
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.home-hero-card {
+  background: linear-gradient(135deg, var(--bg-espresso) 0%, #3d281b 100%);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-md);
+  flex-wrap: wrap;
+}
+
+.home-hero-card h2 {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  margin: 0 0 8px;
+}
+
+.home-hero-card p {
+  margin: 0;
+  color: var(--text-on-dark-muted);
+  max-width: 560px;
+}
+
+.home-baker-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--accent-gold);
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.quick-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quick-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent-gold);
+}
+
+.quick-card h3 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  margin: 0;
+}
+
+.quick-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  flex: 1;
+}
+
+.quick-card-link {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--accent-crust);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+@media (max-width: 1024px) {
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+}

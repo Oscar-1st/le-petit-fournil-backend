@@ -1,0 +1,90 @@
+<%- include('includes/header', { pageTitle: 'Baker Sign In', pageCss: 'login.css' }) %>
+
+<div class="auth-page">
+  <section class="auth-showcase">
+    <a href="/admin" class="auth-showcase-brand">
+      <div class="brand-mark">
+        <img src="/img/logo.jpg" alt="Le Petit Fournil Logo" class="brand-mark-img" />
+      </div>
+      <div>
+        <div class="brand-title">Le Petit Fournil</div>
+        <div class="brand-subtitle">Artisanal Bakery Admin</div>
+      </div>
+    </a>
+
+    <div class="auth-showcase-hero">
+      <h1>Welcome back to the ovens.</h1>
+      <p>
+        Sign in with your bakery name and password to open today’s products board, adjust stock, and manage customer accounts.
+      </p>
+    </div>
+
+    <div style="font-size: 12px; color: var(--text-on-dark-muted);">
+      <a href="/admin" style="color: var(--accent-gold);">&larr; Back</a>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card login-card">
+      <div id="pageAlertSlot" class="inline-alert-slot"></div>
+      <div class="auth-card-header">
+        <h2>Baker Sign In</h2>
+        <p>Enter your bakery credentials to start an admin session.</p>
+      </div>
+
+      <form action="/admin/login" method="POST" id="loginForm" novalidate>
+        <div class="login-form-stack">
+          <div class="form-group">
+            <label for="memberNick" class="form-label">Bakery Name <span class="req">*</span></label>
+            <input
+              type="text"
+              id="memberNick"
+              name="memberNick"
+              class="form-control"
+              placeholder="ex: Le Petit Fournil"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword" class="form-label">Password <span class="req">*</span></label>
+            <div class="input-with-toggle">
+              <input
+                type="password"
+                id="loginPassword"
+                name="memberPassword"
+                class="form-control"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="pw-toggle-btn"
+                data-toggle-password="loginPassword"
+                aria-label="Toggle password visibility"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block login-submit-btn">
+            Sign In
+          </button>
+        </div>
+      </form>
+
+      <div class="auth-footer-links">
+        <span>Need a bakery account?</span>
+        <a href="/admin/signup">Create Account &rarr;</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('includes/footer', { pageJs: 'login.js' }) %>

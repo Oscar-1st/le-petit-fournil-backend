@@ -1,0 +1,166 @@
+<%- include('includes/header', { pageTitle: 'Atelier Home', pageCss: 'home.css' }) %>
+
+<% const isBaker = typeof member !== 'undefined' && member && member.memberType === 'BAKERY'; %>
+
+<% if (isBaker) { %>
+  <div class="admin-shell">
+    <%- include('includes/sidebar', { activePage: 'home' }) %>
+
+    <main class="admin-main">
+      <div class="mobile-topbar">
+        <span style="font-family: var(--font-serif); font-size: 20px; font-weight: 700;">Le Petit Fournil</span>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="page-container">
+        <div id="pageAlertSlot" class="inline-alert-slot"></div>
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Welcome back, Chef.</h1>
+            <p class="page-desc">Thanks for choosing us again!</p>
+          </div>
+        </div>
+
+        <div class="home-hero-card">
+          <div>
+            <h2>Le Petit Fournil Control Center</h2>
+            <p>
+              Manage your daily bakes, inventory statuses, and registered bakery customers.
+            </p>
+          </div>
+          <% if (member.memberImage) { %>
+            <% const cleanImg = String(member.memberImage).replace(/\\/g, '/'); %>
+            <img
+              src="<%= cleanImg.startsWith('/') ? cleanImg : '/' + cleanImg %>"
+              alt="<%= member.memberNick %>"
+              class="home-baker-avatar"
+            />
+          <% } %>
+        </div>
+
+        <div class="quick-grid">
+          <a href="/admin/product/all" class="quick-card">
+            <div class="kpi-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </div>
+            <h3>Product Catalog</h3>
+            <p>Check your products.</p>
+            <span class="quick-card-link">Open Products &rarr;</span>
+          </a>
+
+          <a href="/admin/user/all" class="quick-card">
+            <div class="kpi-icon success">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <h3>Customer Directory</h3>
+            <p>Check your customers status.</p>
+            <span class="quick-card-link">Open Customers &rarr;</span>
+          </a>
+
+          <div class="quick-card">
+            <div class="kpi-icon warn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="5" />
+                <path d="M20 21a8 8 0 1 0-16 0" />
+              </svg>
+            </div>
+            <h3>Bakery Profile</h3>
+            <p>
+              <strong>Phone:</strong> <%= member.memberPhone || '—' %><br />
+              <strong>Address:</strong> <%= member.memberAddress || 'Not specified' %><br />
+              <strong>Status:</strong> <%= member.memberStatus %>
+            </p>
+            <a href="/admin/logout" class="quick-card-link" data-confirm-logout>Sign Out &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+<% } else { %>
+  <div class="auth-page">
+    <section class="auth-showcase">
+      <div class="auth-showcase-brand">
+        <div class="brand-mark">
+          <img src="/img/logo.jpg" alt="Le Petit Fournil Logo" class="brand-mark-img" />
+        </div>
+        <div>
+          <div class="brand-title">Le Petit Fournil</div>
+          <div class="brand-subtitle">Artisanal Bakery Admin</div>
+        </div>
+      </div>
+
+      <div class="auth-showcase-hero">
+        <h1>Crafted daily, managed with warmth.</h1>
+        <p>
+          Welcome to the Le Petit Fournil administration atelier. Sign in with your baker credentials or register your bakery profile to manage your customers and create products.
+        </p>
+
+        <div class="showcase-features">
+          <div class="showcase-feature">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>Easy control and interface</span>
+          </div>
+          <div class="showcase-feature">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>Fast and reliable</span>
+          </div>
+          <div class="showcase-feature">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>24 hours techincal support</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 12px; color: var(--text-on-dark-muted);">
+        Le Petit Fournil &middot; Bakery Operations Console
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div id="pageAlertSlot" class="inline-alert-slot"></div>
+        <div class="auth-card-header">
+          <div class="page-eyebrow">Admin Portal</div>
+          <h2>Enter the Atelier</h2>
+          <p>Choose an option below to access the Le Petit Fournil admin dashboard.</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <a href="/admin/login" class="btn btn-primary btn-block" style="padding: 13px 18px;">
+            Sign In to Bakery Account
+          </a>
+          <a href="/admin/signup" class="btn btn-secondary btn-block" style="padding: 13px 18px;">
+            Register New Bakery Account
+          </a>
+        </div>
+
+        <div class="auth-footer-links" style="justify-content: center;">
+          <a>You're gonna do great :)</a>
+        </div>
+      </div>
+    </section>
+  </div>
+<% } %>
+
+<%- include('includes/footer', { pageJs: 'home.js' }) %>

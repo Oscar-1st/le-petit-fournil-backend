@@ -40,6 +40,12 @@ app.use(session({
   })
 );
 
+app.use(function (req, res, next) {
+  const sessionInstance = req.session as any;
+  res.locals.member = sessionInstance.member;
+  next();
+});
+
 /** 3-VIEWS **/
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");

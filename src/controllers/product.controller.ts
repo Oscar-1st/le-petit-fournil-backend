@@ -27,14 +27,14 @@ productController.createNewProduct = async (
 
     await productService.createNewProduct(data);
 
-    res.send(
-      `<script>alert('Successfully created!'); window.location.replace('/admin/product/all');</script>`,
+    res.redirect(
+      `/admin/product/all?alert=${encodeURIComponent("Product created successfully!")}&alertType=success`,
     );
   } catch (err) {
     console.log("Error, createNewProduct:", err);
-   const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
-    res.send(
-      `<script>alert('${message}'); window.location.replace('/admin/product/all');</script>`,
+    const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+    res.redirect(
+      `/admin/product/all?alert=${encodeURIComponent(message)}&alertType=error`,
     );
   }
 };
