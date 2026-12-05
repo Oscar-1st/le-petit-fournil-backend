@@ -1,7 +1,9 @@
-import mongoose from "mongoose";
 import dotenv from "dotenv";
+import path from "path";
+dotenv.config({ path: path.join(__dirname, ".env") });
+import mongoose from "mongoose";
 import app from "./app";
-dotenv.config();
+
 
 mongoose
   .connect(process.env.MONGO_URL as string, {})

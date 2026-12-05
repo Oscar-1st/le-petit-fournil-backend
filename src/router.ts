@@ -1,65 +1,60 @@
-// import memberController from "./controllers/member.controller";
-// import uploader from "./libs/utils/uploader";
-// import productController from "./controllers/product.controller";
-// // import orderController from "./controllers/order.controller";
-// import express from "express";
-// const router = express.Router();
+import memberController from "./controllers/member.controller";
+import uploader from "./libs/utils/uploader";
+import productController from "./controllers/product.controller";
+import orderController from "./controllers/order.controller";
+import express from "express";
+const router = express.Router();
 
 // /* Member */
-// router.get(
-//   "/member/restaurant",
-//   memberController.getRestaurant,
-// );
+router.get("/member/bakery", memberController.getBakery);
 
-// router.post("/member/login", memberController.login);
-// router.post("/member/signup", memberController.signup);
-// router.post(
-//   "/member/logout",
-//   memberController.verifyAuth, 
-//   memberController.logout,
-// );
-// router.get(
-//   "/member/detail",
-//   memberController.verifyAuth,
-//   memberController.getMemberDetail,
-// );
+router.post("/member/login", memberController.login);
+router.post("/member/signup", memberController.signup);
+router.post(
+  "/member/logout",
+  memberController.verifyAuth,
+  memberController.logout,
+);
+router.get(
+  "/member/detail",
+  memberController.verifyAuth,
+  memberController.getMemberDetail,
+);
 
-// router.get(
-//   "/member/top-users",
-//   memberController.getTopUsers,
-// );
+router.get("/member/top-users", memberController.getTopUsers);
 
-// router.post(
-//   "/member/update",
-//   memberController.verifyAuth,
-//   uploader("members").single("memberImage"),
-//   memberController.updateMember
-// );
+router.post(
+  "/member/update",
+  memberController.verifyAuth,
+  uploader("members").single("memberImage"),
+  memberController.updateMember,
+);
 
-// // /* Product */
-// // router.get(
-// //   "/product/all",
-// //   productController.getProducts,
-// // );
-// // router.get(
-// //   "/product/:id",
-// //   memberController.retrieveAuth,
-// //   productController.getProduct,
-// // );
+/* Product */
+router.get("/product/all", productController.getProducts);
+router.get(
+  "/product/:id",
+  memberController.retrieveAuth,
+  productController.getProduct,
+);
 
-// // /* Order */
-// // router.post(
-// //   "/order/create",
-// //   memberController.verifyAuth,
-// //   orderController.createOrder,
-// // );
+/* Order */
+router.post(
+  "/order/create",
+  memberController.verifyAuth,
+  orderController.createOrder,
+);
 
-// // router.get("/order/all", memberController.verifyAuth, orderController.getMyOrders)
+router.get(
+  "/order/all",
+  memberController.verifyAuth,
+  orderController.getMyOrders,
+);
 
-// // router.post(
-// //   "/order/update",
-// //   memberController.verifyAuth,
-// //   orderController.updateOrder,
-// // );
+router.post(
+  "/order/update",
+  memberController.verifyAuth,
+  orderController.updateOrder,
+);
 
-// export default router;
+export default router;

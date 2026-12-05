@@ -1,0 +1,30 @@
+import Errors, { HttpCode, Message } from "../libs/Error";
+import { View, ViewInput } from "../libs/types/view";
+import ViewModel from "../schema/View.model";
+
+class ViewService {
+  private readonly viewModel;
+
+  constructor() {
+    this.viewModel = ViewModel;
+  }
+
+  public async checkViewExistence(input: ViewInput): Promise<View> {
+    //@ts-ignore
+    return this.viewModel
+      .findOne({ memberId: input.memberId, viewRefId: input.viewRefId })
+      .exec();
+  }
+
+  public async insertMemberView(input: ViewInput): Promise<View> {
+    try {
+      //@ts-ignore
+      return await this.viewModel.create(input);
+    } catch (err) {
+      console.error("ERROR, model:insertMemberView", err);
+      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    }
+  }
+}
+
+export default ViewService;

@@ -27,7 +27,7 @@ export interface MemberInput {
   memberAddress?: string;
   memberDesc?: string;
   memberImage?: string;
-  mwemberPoints?: number;
+  memberPoints?: number;
 }
 
 export interface LoginInput {
