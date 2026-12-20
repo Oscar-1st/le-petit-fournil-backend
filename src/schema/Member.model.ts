@@ -53,6 +53,21 @@ const memberSchema = new Schema(
       type: Number,
       default: 0,
     },
+
+    seasonalMood: {
+      type: String,
+      enum: [
+        "auto",
+        "christmas",
+        "winter",
+        "spring",
+        "summer",
+        "autumn",
+        "halloween",
+        "off",
+      ],
+      default: "auto",
+    },
   },
   { timestamps: true }, // updatedat, createdat ma'lumotlarni avtomatik qo'yib beradi.
 );

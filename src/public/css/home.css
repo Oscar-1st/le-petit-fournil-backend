@@ -110,3 +110,89 @@
     grid-template-columns: 1fr;
   }
 }
+
+.mood-controller-card {
+  padding: 24px;
+}
+
+.mood-controller-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.mood-controller-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.mood-controller-desc {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mood-option-btn {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-canvas);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all var(--transition);
+}
+
+.mood-option-btn:hover {
+  border-color: var(--accent-gold);
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.mood-option-btn.active {
+  background: var(--bg-espresso);
+  border-color: var(--bg-espresso);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.mood-option-label {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: inherit;
+}
+
+.mood-option-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.mood-option-btn.active .mood-option-desc {
+  color: var(--text-on-dark-muted);
+}
+
+@media (max-width: 1024px) {
+  .mood-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .mood-grid {
+    grid-template-columns: 1fr;
+  }
+}

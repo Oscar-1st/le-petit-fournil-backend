@@ -14,6 +14,7 @@ export interface Member {
   memberDesc?: string;
   memberImage?: string;
   memberPoints: number;
+  seasonalMood?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,6 +45,7 @@ export interface MemberUpdateInput {
   memberAddress?: string;
   memberDesc?: string;
   memberImage?: string;
+  seasonalMood?: string;
 }
 
 export interface AdminRequest extends Request {

@@ -174,6 +174,38 @@ class MemberService {
     //@ts-ignore
     return result;
   }
+
+  public async updateSeasonalMood(
+    member: Member,
+    seasonalMood: string,
+  ): Promise<Member> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const allowedMoods = [
+      "auto",
+      "christmas",
+      "winter",
+      "spring",
+      "summer",
+      "autumn",
+      "halloween",
+      "off",
+    ];
+    if (!allowedMoods.includes(seasonalMood)) {
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+    }
+
+    const result = await this.memberModel
+      .findOneAndUpdate(
+        { _id: memberId, memberType: MemberType.BAKERY },
+        { seasonalMood },
+        { new: true },
+      )
+      .exec();
+
+    if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+    //@ts-ignore
+    return result;
+  }
 }
 
 export default MemberService;

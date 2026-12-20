@@ -149,4 +149,27 @@ bakeryController.updateChosenUser = async (req: Request, res: Response) => {
   }
 };
 
+bakeryController.updateSeasonalMood = async (
+  req: AdminRequest,
+  res: Response,
+) => {
+  try {
+    console.log("updateSeasonalMood");
+    const seasonalMood = String(req.body.seasonalMood || "auto");
+    const result = await memberService.updateSeasonalMood(
+      req.member,
+      seasonalMood,
+    );
+
+    req.session.member = result;
+    req.session.save(() => {
+      res.status(HttpCode.OK).json({ data: result });
+    });
+  } catch (err) {
+    console.log("Error in updateSeasonalMood:", err);
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
+
 export default bakeryController;

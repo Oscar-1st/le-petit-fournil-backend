@@ -49,4 +49,11 @@ routerAdmin.post(
   bakeryController.updateChosenUser,
 );
 
+/** Bakery Atmosphere */
+routerAdmin.post(
+  "/bakery/seasonal-mood",
+  bakeryController.verifyBaker,
+  bakeryController.updateSeasonalMood,
+);
+
 export default routerAdmin;

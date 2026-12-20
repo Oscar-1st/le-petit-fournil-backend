@@ -88,6 +88,47 @@
             <a href="/admin/logout" class="quick-card-link" data-confirm-logout>Sign Out &rarr;</a>
           </div>
         </div>
+
+        <% const currentMood = member.seasonalMood || 'auto'; %>
+        <section class="surface-card mood-controller-card" style="margin-top: 24px;">
+          <div class="mood-controller-header">
+            <div>
+              <div class="page-eyebrow">Storefront Atmosphere</div>
+              <h3 class="mood-controller-title">Seasonal Mood Controller</h3>
+              <p class="mood-controller-desc">
+                Choose the falling animation and seasonal music active for all customers on the storefront.
+              </p>
+            </div>
+            <span class="badge badge-collection" id="activeMoodBadge">
+              Active: <%= currentMood.toUpperCase() %>
+            </span>
+          </div>
+
+          <div class="mood-grid" id="seasonalMoodGrid" data-current-mood="<%= currentMood %>">
+            <%
+              const moodOptions = [
+                { key: 'auto', label: 'Auto (Calendar)', desc: 'Follows current month automatically' },
+                { key: 'christmas', label: 'Christmas (Dec)', desc: 'Snowflakes, mini Santas, candy canes & music box' },
+                { key: 'winter', label: 'Winter Frost', desc: 'Crisp snowflakes, ice crystals & snowfall lullaby' },
+                { key: 'spring', label: 'Spring Blossom', desc: 'Cherry petals, fresh leaves & Parisian waltz' },
+                { key: 'summer', label: 'Summer Harvest', desc: 'Golden wheat, sunlit sparkles & cafe bossa' },
+                { key: 'autumn', label: 'Autumn Leaves', desc: 'Maple & gold leaves with autumn nocturne' },
+                { key: 'halloween', label: 'Halloween (Oct)', desc: 'Pumpkins, bats, leaves & midnight waltz' },
+                { key: 'off', label: 'Off (Disabled)', desc: 'Hide seasonal falling animations & music' }
+              ];
+            %>
+            <% moodOptions.forEach(function(opt) { %>
+              <button
+                type="button"
+                class="mood-option-btn <%= currentMood === opt.key ? 'active' : '' %>"
+                data-mood-key="<%= opt.key %>"
+              >
+                <span class="mood-option-label"><%= opt.label %></span>
+                <span class="mood-option-desc"><%= opt.desc %></span>
+              </button>
+            <% }); %>
+          </div>
+        </section>
       </div>
     </main>
   </div>
